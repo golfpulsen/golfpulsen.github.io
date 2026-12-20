@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 1600 520" width="1600" height="520">
+
+<g transform="translate(20,4) scale(1.0)">
+  <path d="M80 300 H170 L194 268 L218 300 L262 116 V364 L292 300 H398"
+        fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M262 116 L348 147 L262 178 Z" fill="#78E6B4" stroke="#78E6B4" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="430" cy="300" r="17" fill="#FFFFFF"/>
+</g>
+<text x="500" y="338" style="font-family:'Avenir Next','Helvetica Neue',Arial,sans-serif;font-weight:700;letter-spacing:-4px;font-size:196px"><tspan fill="#FFFFFF">golf</tspan><tspan fill="#78E6B4">pulsen</tspan></text>
+</svg>
