@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Golfpulsen – koppla TikTok</title>
+<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:460px;margin:48px auto;padding:0 20px;line-height:1.5;color:#0B3B2E}
+label{display:block;margin:18px 0 6px;font-weight:600}input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #9bb5aa;border-radius:8px}
+.k{display:inline-block;margin-top:22px;padding:13px 22px;font-size:16px;border:0;border-radius:8px;background:#0B3B2E;color:#fff;text-decoration:none;cursor:pointer}
+.k:disabled{opacity:.5}.fel{color:#a3230f;font-weight:600}[hidden]{display:none}</style></head><body>
+<h1 id="rubrik">Koppla TikTok</h1><p id="text"></p>
+<form id="form" hidden autocomplete="off">
+<label for="ck">Client key</label><input id="ck" type="password" autocomplete="off" required>
+<label for="cs">Client secret</label><input id="cs" type="password" autocomplete="off" required>
+<button class="k" id="spara">Spara</button></form>
+<a class="k" id="vidare" hidden>Fortsätt till TikTok</a><p class="fel" id="fel"></p>
+<script>
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const visa = (rubrik, text) => { $('rubrik').textContent = rubrik; $('text').textContent = text; };
+const fel = t => { $('fel').textContent = t; };
+// Utan inloggningskakor, så att det fungerar även när webbläsaren är inloggad på flera Google-konton.
+const skicka = (nav, data) => fetch('https://script.google.com/macros/s/' + nav + '/exec',
+  { method: 'POST', credentials: 'omit', body: new URLSearchParams(data) }).then(r => r.json());
+const m = location.hash.match(/^#([\w-]{20,120})\.([0-9a-f]{32})$/);
+if (m) {
+  visa('Koppla TikTok', 'Kopiera nycklarna från TikTok-sidan, under Credentials, med Sandbox valt.');
+  $('form').hidden = false;
+  $('form').onsubmit = async e => {
+    e.preventDefault(); fel(''); $('spara').disabled = true;
+    try {
+      const s = await skicka(m[1], { n: m[2], ck: $('ck').value, cs: $('cs').value });
+      if (s.fel) throw new Error(s.fel);
+      localStorage.setItem('nav', m[1]);
+      $('form').reset(); $('form').hidden = true; $('vidare').href = s.lank; $('vidare').hidden = false;
+      visa('Nycklarna är sparade ✅', 'Logga nu in som @golfpulsen och godkänn.');
+    } catch (err) { fel(err.message); }
+    $('spara').disabled = false;
+  };
+} else if (q.get('code')) {
+  const nav = localStorage.getItem('nav') || '', data = { code: q.get('code'), state: q.get('state') || '' };
+  history.replaceState(null, '', location.pathname);
+  visa('Kopplar TikTok …', 'Vänta några sekunder.');
+  (nav ? skicka(nav, data) : Promise.reject(new Error('Öppna länken i samma webbläsare som nycklarna sparades i.')))
+    .then(s => { if (s.fel) throw new Error(s.fel); localStorage.removeItem('nav');
+      visa('TikTok är kopplat ✅', 'Konto: ' + s.konto + '. Du kan stänga fliken.'); })
+    .catch(err => { visa('Det gick inte', 'Skriv felet här under i chatten.'); fel(err.message); });
+} else if (q.get('error')) {
+  visa('Kopplingen avbröts', 'Skriv felet här under i chatten.'); fel(q.get('error_description') || q.get('error'));
+} else visa('Koppla TikTok', 'Den här sidan används bara av Golfpulsens redaktion.');
+</script></body></html>
